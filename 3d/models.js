@@ -567,6 +567,70 @@ export function phoneReader() {
   return bobber(g);
 }
 
+/* ---------- Browser extensions ---------- */
+export function browserExt() {
+  const g = new THREE.Group();
+  const frame = std(0x202a30, { metalness: 0.35, roughness: 0.5 });
+  const screen = std(0x10171c, { metalness: 0.05, roughness: 0.8 });
+  mesh(box(1.3, 0.9, 0.06), frame, 0, 0, 0, g);
+  mesh(box(1.22, 0.79, 0.018), screen, 0, -0.045, 0.035, g);
+  mesh(box(1.22, 0.12, 0.014), std(0x303a41, { roughness: 0.7 }), 0, 0.335, 0.048, g);
+  for (const [x, active] of [[-0.39, true], [0, false], [0.39, false]]) {
+    const tab = active
+      ? std(0x35504d, { emissive: TEAL, emissiveIntensity: 0.1, roughness: 0.65 })
+      : std(0x242d33, { roughness: 0.7 });
+    mesh(box(0.33, 0.075, 0.01), tab, x, 0.335, 0.058, g);
+  }
+  mesh(box(0.96, 0.075, 0.012), std(0x151c22, { roughness: 0.8 }), 0, 0.21, 0.052, g);
+  mesh(sph(0.012, 10), std(TEAL, { emissive: TEAL, emissiveIntensity: 0.08 }), -0.43, 0.21, 0.061, g);
+  mesh(box(0.5, 0.014, 0.006), std(0x59666d, { roughness: 0.8 }), -0.04, 0.21, 0.062, g);
+  mesh(box(0.78, 0.018, 0.008), std(0x39474e, { roughness: 0.8 }), -0.04, 0.06, 0.052, g);
+  mesh(box(0.63, 0.014, 0.008), std(0x2e3a40, { roughness: 0.8 }), -0.115, -0.025, 0.052, g);
+  mesh(box(0.73, 0.014, 0.008), std(0x2e3a40, { roughness: 0.8 }), -0.065, -0.105, 0.052, g);
+  mesh(box(0.52, 0.014, 0.008), std(0x2e3a40, { roughness: 0.8 }), -0.17, -0.185, 0.052, g);
+  mesh(box(0.15, 0.05, 0.01), std(0x21413d, { roughness: 0.65 }), 0.42, -0.25, 0.052, g);
+  mesh(box(0.055, 0.032, 0.012), std(TEAL, { emissive: TEAL, emissiveIntensity: 0.08 }), 0.44, -0.25, 0.061, g);
+
+  const dial = new THREE.Group();
+  dial.position.set(-0.5, -0.16, 0.13);
+  g.add(dial);
+  mesh(new THREE.CircleGeometry(0.2, 48), std(0x151d22, { roughness: 0.8 }), 0, 0, 0, dial);
+  mesh(new THREE.TorusGeometry(0.22, 0.014, 8, 48), std(0x718087, { metalness: 0.45, roughness: 0.45 }), 0, 0, 0.018, dial);
+  mesh(new THREE.TorusGeometry(0.22, 0.007, 6, 48, Math.PI * 1.45), glow(TEAL, 0.28), 0, 0, 0.02, dial);
+  const handPivot = new THREE.Group();
+  handPivot.position.set(0, 0, 0.05);
+  dial.add(handPivot);
+  mesh(box(0.012, 0.14, 0.009), glow(TEAL, 0.32), 0, 0.07, 0, handPivot);
+  mesh(sph(0.02, 12), std(TEAL, { emissive: TEAL, emissiveIntensity: 0.12 }), 0, 0, 0.006, handPivot);
+
+  const shieldShape = new THREE.Shape();
+  shieldShape.moveTo(-0.15, 0.16);
+  shieldShape.lineTo(0.15, 0.16);
+  shieldShape.lineTo(0.13, -0.015);
+  shieldShape.quadraticCurveTo(0.09, -0.15, 0, -0.22);
+  shieldShape.quadraticCurveTo(-0.09, -0.15, -0.13, -0.015);
+  shieldShape.closePath();
+  const shield = new THREE.Group();
+  shield.position.set(0.5, 0.06, 0.13);
+  g.add(shield);
+  const shieldMat = std(0x0f766e, { metalness: 0.3, roughness: 0.45, emissive: TEAL, emissiveIntensity: 0.1 });
+  mesh(new THREE.ExtrudeGeometry(shieldShape, {
+    depth: 0.045, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.008, bevelThickness: 0.008,
+  }), shieldMat, 0, 0, 0, shield);
+  const lockMat = std(0xd7e7e3, { metalness: 0.35, roughness: 0.45 });
+  mesh(new THREE.TorusGeometry(0.045, 0.008, 8, 20, Math.PI), lockMat, 0, -0.019, 0.057, shield);
+  mesh(box(0.1, 0.078, 0.025), lockMat, 0, -0.055, 0.061, shield);
+  mesh(new THREE.CircleGeometry(0.012, 12), std(0x0f766e), 0, -0.055, 0.075, shield);
+
+  g.userData.tick = (t, dt, state) => {
+    handPivot.rotation.z = -t * 0.45;
+    shield.position.y = 0.06 + 0.035 * Math.sin(t * 1.3);
+    shield.rotation.z = 0.025 * Math.sin(t * 0.9);
+    shieldMat.emissiveIntensity = state.hot ? 0.28 : 0.1;
+  };
+  return g;
+}
+
 /* ---------- Experience ---------- */
 export function university() {
   const g = new THREE.Group();

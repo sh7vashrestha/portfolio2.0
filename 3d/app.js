@@ -16,7 +16,7 @@ const STATIONS = [
   { id: "publications", label: "Publications", section: "publications", cols: 4 },
   { id: "drones", label: "Drones & AI", section: "projects", anchor: "Drones", cols: 3 },
   { id: "hardware", label: "Hardware", section: "projects", anchor: "Embedded", cols: 4 },
-  { id: "software", label: "Software", section: "projects", anchor: "Software", cols: 2 },
+  { id: "software", label: "Software", section: "projects", anchor: "Software", cols: 3 },
   { id: "experience", label: "Experience", section: "experience", cols: 4 },
   { id: "news", label: "News", section: "news", cols: 4, gap: 1.45 },
   { id: "contact", label: "Contact", section: "contact" },
@@ -25,7 +25,7 @@ const STATIONS = [
 const PROJECT_MODELS = [
   ["UAV-MAID", M.swarm], ["KESTREL", M.kestrel], ["DamageScout", M.damageScout], ["Thermo-FL", M.thermoChip],
   ["ClinX", M.medCross], ["Edge-LLM", M.raspberryShield], ["Tarakosh", () => M.laptop("Tarakosh", "tarakosh.vercel.app")],
-  ["Pana", M.phoneReader], ["Delta Arm", M.deltaArm], ["STM32", M.toyBoard], ["Printer", M.printer], ["LoRa", M.loraBalloon],
+  ["Pana", M.phoneReader], ["Holdfast", M.browserExt], ["Delta Arm", M.deltaArm], ["STM32", M.toyBoard], ["Printer", M.printer], ["LoRa", M.loraBalloon],
   ["Access", M.accessDoor], ["Sajilo", M.ambulance], ["Robotic Arm", M.roboticArm],
 ];
 const BOOK_COLORS = [0x0f766e, 0x1d4ed8, 0x7c2d12, 0x6d28d9, 0x047857, 0x9f1239, 0x334155, 0x0e7490];
