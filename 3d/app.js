@@ -335,7 +335,7 @@ function go(id, it, push = true) {
   } else {
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const fitW = (o.w / 2 + 0.9) / (tanV * camera.aspect);
-    const dist = Math.max(6.5, Math.max(o.w, o.h * 1.6) * 1.15 + 2, fitW);
+    const dist = Math.min(R - 2.5, Math.max(6.5, Math.max(o.w, o.h * 1.6) * 1.15 + 2, fitW));
     flyTo(P.clone().addScaledVector(out, -dist).add(new THREE.Vector3(0, 1.4, 0)), P.clone().add(new THREE.Vector3(0, 0.1, 0)));
   }
   if (push) history.replaceState(null, "", "#" + id);
