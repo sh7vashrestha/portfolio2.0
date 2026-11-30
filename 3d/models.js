@@ -631,6 +631,79 @@ export function browserExt() {
   return g;
 }
 
+export function tabIntent() {
+  const g = new THREE.Group();
+  const frame = std(0x202a30, { metalness: 0.35, roughness: 0.5 });
+  const screen = std(0x10171c, { metalness: 0.05, roughness: 0.8 });
+  mesh(box(1.3, 0.9, 0.06), frame, 0, 0, 0, g);
+  mesh(box(1.22, 0.79, 0.018), screen, 0, -0.045, 0.035, g);
+  mesh(box(1.22, 0.12, 0.014), std(0x303a41, { roughness: 0.7 }), 0, 0.335, 0.048, g);
+  for (const [x, active] of [[-0.39, true], [0, false], [0.39, false]]) {
+    const tab = active
+      ? std(0x35504d, { emissive: TEAL, emissiveIntensity: 0.1, roughness: 0.65 })
+      : std(0x242d33, { roughness: 0.7 });
+    mesh(box(0.33, 0.075, 0.01), tab, x, 0.335, 0.058, g);
+  }
+  mesh(box(0.96, 0.075, 0.012), std(0x151c22, { roughness: 0.8 }), 0, 0.21, 0.052, g);
+  mesh(sph(0.012, 10), std(TEAL, { emissive: TEAL, emissiveIntensity: 0.08 }), -0.43, 0.21, 0.061, g);
+  mesh(box(0.52, 0.014, 0.006), std(0x59666d, { roughness: 0.8 }), -0.04, 0.21, 0.062, g);
+
+  mesh(box(0.96, 0.15, 0.032), std(0x172328, { metalness: 0.1, roughness: 0.75, emissive: TEAL, emissiveIntensity: 0.025 }), 0, 0.045, 0.052, g);
+  const prompt = canvasTex(512, 112, (ctx, w, h) => {
+    ctx.fillStyle = "#a7b8b6";
+    ctx.font = "500 32px Inter, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText("What are you here to do?", 18, h / 2);
+  });
+  mesh(new THREE.PlaneGeometry(0.72, 0.105), new THREE.MeshBasicMaterial({ map: prompt, transparent: true, depthWrite: false }), -0.1, 0.045, 0.07, g);
+  const cursor = mesh(box(0.012, 0.078, 0.009), glow(TEAL, 0.35), 0.2, 0.045, 0.073, g);
+
+  for (const [x, width] of [[-0.34, 0.25], [0, 0.28], [0.34, 0.25]]) {
+    mesh(box(width, 0.065, 0.035), std(0x253238, { metalness: 0.1, roughness: 0.8 }), x, -0.15, 0.052, g);
+    mesh(box(width * 0.48, 0.009, 0.006), std(0x71817e, { roughness: 0.9 }), x, -0.15, 0.073, g);
+  }
+
+  const target = new THREE.Group();
+  target.position.set(0.52, 0.025, 0.16);
+  g.add(target);
+  const ringSpecs = [
+    [0.29, 0.009, Math.PI * 1.8, std(0x39766f, { emissive: TEAL, emissiveIntensity: 0.08, roughness: 0.6 })],
+    [0.22, 0.011, Math.PI * 1.6, glow(TEAL, 0.24)],
+    [0.145, 0.01, Math.PI * 1.35, glow(AMBER, 0.2)],
+  ];
+  const rings = ringSpecs.map(([radius, thickness, arc, material], i) =>
+    mesh(new THREE.TorusGeometry(radius, thickness, 8, 48, arc), material, 0, 0, i * 0.003, target),
+  );
+
+  const badge = new THREE.Group();
+  badge.position.set(0, 0, 0.055);
+  target.add(badge);
+  const badgeMat = std(0x0d4944, { metalness: 0.25, roughness: 0.5, emissive: TEAL, emissiveIntensity: 0.08 });
+  mesh(new THREE.CircleGeometry(0.105, 32), badgeMat, 0, 0, 0, badge);
+  mesh(new THREE.TorusGeometry(0.105, 0.006, 6, 32), std(TEAL, { emissive: TEAL, emissiveIntensity: 0.12 }), 0, 0, 0.006, badge);
+  const mark = canvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#ecf7f4";
+    ctx.font = "700 82px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("?", w / 2, h / 2 + 3);
+  });
+  const question = new THREE.Sprite(new THREE.SpriteMaterial({ map: mark, transparent: true, depthTest: false, depthWrite: false }));
+  question.scale.set(0.14, 0.14, 1);
+  question.position.z = 0.014;
+  badge.add(question);
+
+  g.userData.tick = (t, dt, state) => {
+    cursor.visible = Math.sin(t * Math.PI * 2) > 0;
+    rings[0].rotation.z += dt * 0.14;
+    rings[1].rotation.z -= dt * 0.21;
+    rings[2].rotation.z += dt * 0.28;
+    badge.position.y = 0.035 * Math.sin(t * 1.2);
+    badgeMat.emissiveIntensity = state.hot ? 0.24 : 0.08;
+  };
+  return g;
+}
+
 /* ---------- Experience ---------- */
 export function university() {
   const g = new THREE.Group();
