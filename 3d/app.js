@@ -103,6 +103,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x07090c);
 scene.fog = new THREE.FogExp2(0x07090c, 0.011);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+let fovTarget = 45;
 camera.position.set(0, 16, 40);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.07, minDistance: 2.2, maxDistance: 75, enablePan: false, rotateSpeed: 0.6, autoRotateSpeed: 0.35, maxPolarAngle: Math.PI * 0.62 });
@@ -312,6 +313,7 @@ function go(id, it, push = true) {
   controls.autoRotate = false;
   setFocus(it || null);
   if (id === "overview") {
+    fovTarget = 45;
     current = null; setActive(null); panel.hidden = true; panelOffset(false);
     flyTo(new THREE.Vector3(0, 16, 40), new THREE.Vector3(0, 0, 0));
     controls.autoRotate = !reduce;
@@ -319,6 +321,7 @@ function go(id, it, push = true) {
     return;
   }
   if (id === "core") {
+    fovTarget = 45;
     current = null; setActive(null);
     openPanel("About", "core"); panelOffset(true);
     flyTo(new THREE.Vector3(0, 1.2, 8.5), new THREE.Vector3(0, 0, 0));
@@ -336,6 +339,8 @@ function go(id, it, push = true) {
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const fitW = (o.w / 2 + 0.9) / (tanV * camera.aspect);
     const dist = Math.min(R - 2.5, Math.max(6.5, Math.max(o.w, o.h * 1.6) * 1.15 + 2, fitW));
+    const needTan = (o.w / 2 + 0.9) / (dist * camera.aspect);
+    fovTarget = Math.min(75, Math.max(45, THREE.MathUtils.radToDeg(2 * Math.atan(needTan))));
     flyTo(P.clone().addScaledVector(out, -dist).add(new THREE.Vector3(0, 1.4, 0)), P.clone().add(new THREE.Vector3(0, 0.1, 0)));
   }
   if (push) history.replaceState(null, "", "#" + id);
@@ -420,6 +425,15 @@ let t = 0;
 all.forEach((it) => it.obj.userData.tick?.(0, 1, it.state));
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (reduce) {
+    if (camera.fov !== fovTarget) {
+      camera.fov = fovTarget;
+      camera.updateProjectionMatrix();
+    }
+  } else if (Math.abs(camera.fov - fovTarget) > 0.01) {
+    camera.fov += (fovTarget - camera.fov) * Math.min(1, dt * 3);
+    camera.updateProjectionMatrix();
+  }
   if (!reduce) t += dt;
   if (tween) {
     const k = Math.min(1, (performance.now() - tween.start) / tween.dur), e = ease(k);
