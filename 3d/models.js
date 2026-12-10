@@ -784,6 +784,21 @@ export function trophy() {
   return g;
 }
 
+export function certificate() {
+  const g = new THREE.Group();
+  const tex = canvasTex(400, 280, (ctx, w, h) => {
+    ctx.fillStyle = "#fbf8f1"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#0f766e"; ctx.lineWidth = 6; ctx.strokeRect(14, 14, w - 28, h - 28);
+    ctx.fillStyle = "#16181d"; ctx.textAlign = "center"; ctx.font = "600 30px Inter"; ctx.fillText("Certified", w / 2, 70);
+    ctx.font = "500 22px Inter"; ctx.fillText("FAA Part 107 Remote Pilot", w / 2, 122); ctx.fillText("Registered Engineer, NEC", w / 2, 160);
+  });
+  mesh(box(0.84, 0.6, 0.03), std(0x1f262c, { roughness: 0.6 }), 0, 0, -0.02, g);
+  mesh(new THREE.PlaneGeometry(0.78, 0.54), std(0xffffff, { map: tex, roughness: 0.9 }), 0, 0, 0, g);
+  const seal = mesh(cyl(0.07, 0.07, 0.02, 24), glow(AMBER, 1.6), 0, -0.17, 0.02, g); seal.rotation.x = Math.PI / 2;
+  g.userData.tick = (t, dt, s) => { g.rotation.y = 0.35 * Math.sin(t * 0.7); g.position.y = 0.04 * Math.sin(t * 1.1); seal.material.emissiveIntensity = s.hot ? 3.5 : 1.6; };
+  return bobber(g);
+}
+
 export function reviewStack() {
   const g = new THREE.Group();
   const paper = std(0xf6f2e8, { roughness: 0.9 });

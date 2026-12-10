@@ -64,7 +64,7 @@ const edu = doc.querySelectorAll("#education + ul > li");
 if (edu[0]) items.experience.push({ el: edu[0], label: "PhD, KSU", build: M.gradCap });
 if (edu[1]) items.experience.push({ el: edu[1], label: "B.E., Tribhuvan Univ.", build: M.diploma });
 const h2 = (t) => [...ex.querySelectorAll("h2")].find((h) => h.textContent.trim() === t);
-[["Honors", M.trophy], ["Service", M.reviewStack], ["Writing", M.quill]].forEach(([t, b]) => { const el = h2(t); if (el) items.experience.push({ el, hot: el.nextElementSibling, label: t, build: b }); });
+[["Honors", M.trophy], ["Certifications", M.certificate], ["Service", M.reviewStack], ["Writing", M.quill]].forEach(([t, b]) => { const el = h2(t); if (el) items.experience.push({ el, hot: el.nextElementSibling, label: t, build: b }); });
 doc.querySelectorAll("#news li").forEach((el) => {
   const [d, ...rest] = el.children;
   items.news.push({ el, label: d.textContent, build: () => M.newsCard(d.textContent, rest.map((r) => r.textContent).join(" ")) });
